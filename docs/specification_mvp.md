@@ -1,6 +1,8 @@
 # Spécification du MVP : application d'apprentissage du solfège (nom à trouver)
 
-v1 du 13/11/2026 - Mathieu Vergez - Référence : note de cadrage v3 du 30/10/2026
+v1.1 du 07/12/2026 (v1 du 13/11/2026) - Mathieu Vergez - Référence : note de cadrage v3 du 30/10/2026
+
+v1.1 : arbitrages du 06/12/2026 (seuil de 75 %, Lessons en brouillon puis publiées, seule la première réussite conservée), repris dans le modèle de données.
 
 ---
 
@@ -46,7 +48,7 @@ Format : *En tant que* [rôle], *je veux* [action] *afin de* [bénéfice], suivi
 
 **US-04 - Supprimer mon compte**
 *En tant qu'*apprenant, *je veux* supprimer mon compte *afin d'*exercer mon droit à l'effacement.
-- *Quand* je confirme la suppression, *alors* mon compte, mes tentatives et ma progression sont supprimés, et je reviens à l'écran d'accueil.
+- *Quand* je confirme la suppression, *alors* mon compte, mes réussites et ma progression sont supprimés, et je reviens à l'écran d'accueil.
 - *Quand* j'annule à l'étape de confirmation, *alors* rien n'est supprimé.
 
 ### Brique 2 - Parcours
@@ -69,7 +71,7 @@ Format : *En tant que* [rôle], *je veux* [action] *afin de* [bénéfice], suivi
 
 **US-08 - Jouer une Lesson de lecture**
 *En tant qu'*apprenant, *je veux* répondre à des questions sur une notation affichée *afin de* m'entraîner à lire.
-- *Quand* je démarre la Lesson, *alors* les questions s'affichent une par une, chacune avec une notation et de 2 à 4 réponses possibles.
+- *Quand* je démarre la Lesson, *alors* les questions s'affichent une par une, chacune avec une notation et au moins 2 réponses possibles (RG-07).
 - *Quand* je réponds, *alors* je sais immédiatement si c'est juste et, si c'est faux, la bonne réponse s'affiche.
 - *Quand* je réponds à la dernière question, *alors* mon score en pourcentage s'affiche, avec la mention "Lesson validée" ou "Lesson non validée" (RG-09).
 
@@ -88,9 +90,9 @@ Format : *En tant que* [rôle], *je veux* [action] *afin de* [bénéfice], suivi
 
 **US-11 - Valider une Lesson**
 *En tant qu'*apprenant, *je veux* qu'une Lesson réussie soit validée *afin de* progresser dans le parcours.
-- *Etant donné* une tentative terminée avec un score d'au moins 80 %, *quand* le score s'affiche, *alors* la Lesson passe à l'état "Validée".
-- *Etant donné* un score inférieur à 80 %, *quand* le score s'affiche, *alors* la Lesson reste "A faire" et je peux la rejouer immédiatement.
-- *Etant donné* une Lesson déjà validée, *quand* je la rejoue avec un score inférieur à 80 %, *alors* elle reste "Validée" (RG-09).
+- *Etant donné* une tentative terminée avec un score d'au moins 75 %, *quand* le score s'affiche, *alors* la Lesson passe à l'état "Validée".
+- *Etant donné* un score inférieur à 75 %, *quand* le score s'affiche, *alors* la Lesson reste "A faire" et je peux la rejouer immédiatement.
+- *Etant donné* une Lesson déjà validée, *quand* je la rejoue avec un score inférieur à 75 %, *alors* elle reste "Validée" (RG-09).
 
 **US-12 - Débloquer le chapitre suivant**
 *En tant qu'*apprenant, *je veux* que la validation d'un chapitre débloque le suivant *afin d'*avancer dans le parcours.
@@ -104,13 +106,14 @@ Format : *En tant que* [rôle], *je veux* [action] *afin de* [bénéfice], suivi
 
 **US-14 - Créer une Lesson**
 *En tant qu'*administrateur, *je veux* créer une Lesson depuis l'application *afin d'*enrichir le parcours sans toucher au code.
-- *Etant donné* un chapitre, une modalité autorisée pour ce chapitre (RG-05), un titre et des questions conformes (RG-06, RG-07), *quand* j'enregistre, *alors* la Lesson est publiée et jouable immédiatement par les apprenants qui ont débloqué ce chapitre.
-- *Etant donné* une question sans bonne réponse, ou avec plusieurs bonnes réponses, *quand* j'enregistre, *alors* l'enregistrement est refusé et la question fautive est signalée.
-- *Etant donné* une question d'ear training sans séquence MIDI, *quand* j'enregistre, *alors* l'enregistrement est refusé.
+- *Etant donné* un chapitre, une modalité autorisée pour ce chapitre (RG-05) et un titre, *quand* j'enregistre, *alors* la Lesson est enregistrée comme brouillon, invisible pour les apprenants (RG-16).
+- *Etant donné* un brouillon aux questions conformes (RG-06, RG-07), *quand* je le publie, *alors* la Lesson est jouable immédiatement par les apprenants qui ont débloqué ce chapitre.
+- *Etant donné* une question sans bonne réponse, ou avec plusieurs bonnes réponses, *quand* je publie, *alors* la publication est refusée et la question fautive est signalée.
+- *Etant donné* une question d'ear training sans séquence musicale, *quand* je publie, *alors* la publication est refusée.
 
 **US-15 - Modifier une Lesson**
 *En tant qu'*administrateur, *je veux* modifier une Lesson existante *afin de* corriger ou améliorer son contenu.
-- *Quand* j'enregistre une modification, *alors* elle s'applique aux tentatives suivantes, et les tentatives passées gardent leur score (RG-15).
+- *Quand* j'enregistre une modification, *alors* elle s'applique aux tentatives suivantes, et les réussites passées gardent leur score (RG-15).
 - Mêmes contrôles de conformité que US-14.
 
 **US-16 - Prévisualiser une Lesson**
@@ -136,23 +139,25 @@ Format : *En tant que* [rôle], *je veux* [action] *afin de* [bénéfice], suivi
 
 ## 4. Règles de gestion
 
-| N°    | Règle                                                                                                                                                                                            |
-|-------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| RG-01 | Un compte est identifié par une adresse e-mail unique.                                                                                                                                           |
-| RG-02 | Le parcours est une suite ordonnée de chapitres. Le chapitre 1 est débloqué dès l'inscription.                                                                                                   |
-| RG-03 | Un chapitre a exactement une explication et au moins une Lesson.                                                                                                                                 |
-| RG-04 | Une Lesson appartient à un seul chapitre et relève d'une seule modalité.                                                                                                                         |
-| RG-05 | Le chapitre 1 ne propose que la modalité lecture. Dans le MVP, le chapitre 2 propose les modalités lecture et ear training.                                                                      |
-| RG-06 | Une Lesson comporte entre 5 et 10 questions.                                                                                                                                                     |
-| RG-07 | Une question propose entre 2 et 4 réponses, dont exactement une est correcte. Une question d'ear training porte une séquence MIDI.                                                               |
-| RG-08 | Une tentative est une Lesson jouée jusqu'au bout par un apprenant. Son score est le nombre de bonnes réponses divisé par le nombre de questions. Une tentative abandonnée n'est pas enregistrée. |
-| RG-09 | Une Lesson est validée pour un apprenant dès qu'une de ses tentatives atteint 80 %. Une Lesson validée le reste.                                                                                 |
-| RG-10 | Un apprenant peut tenter une même Lesson autant de fois qu'il le veut. Toutes ses tentatives terminées sont conservées.                                                                          |
-| RG-11 | Un chapitre est validé pour un apprenant quand toutes ses Lessons le sont. La validation d'un chapitre débloque le suivant.                                                                      |
-| RG-12 | L'ajout d'une Lesson à un chapitre déjà validé ne retire pas sa validation : la nouvelle Lesson apparaît "à faire".                                                                              |
-| RG-13 | Le niveau d'un apprenant est le rang du dernier chapitre qu'il a validé (0 s'il n'en a validé aucun).                                                                                            |
-| RG-14 | Seul un administrateur crée, modifie ou supprime des Lessons. Les comptes administrateurs sont créés hors de l'application.                                                                      |
-| RG-15 | La modification d'une Lesson ne change pas le score des tentatives passées.                                                                                                                      |
+| N°    | Règle                                                                                                                                                                                                                                                            |
+|-------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| RG-01 | Un compte est identifié par une adresse e-mail unique.                                                                                                                                                                                                           |
+| RG-02 | Le parcours est une suite ordonnée de chapitres. Le chapitre 1 est débloqué dès l'inscription.                                                                                                                                                                   |
+| RG-03 | Un chapitre a exactement une explication et au moins une Lesson.                                                                                                                                                                                                 |
+| RG-04 | Une Lesson appartient à un seul chapitre et relève d'une seule modalité.                                                                                                                                                                                         |
+| RG-05 | Le chapitre 1 ne propose que la modalité lecture. Dans le MVP, le chapitre 2 propose les modalités lecture et ear training.                                                                                                                                      |
+| RG-06 | Une Lesson publiée comporte entre 5 et 10 questions.                                                                                                                                                                                                             |
+| RG-07 | Une question propose au moins 2 réponses, dont exactement une est correcte. Une question d'ear training porte une séquence musicale (ADR-009).                                                                                                                   |
+| RG-08 | Une tentative est une Lesson jouée par un apprenant. Elle n'existe que le temps d'être jouée : abandonnée ou échouée, elle disparaît ; réussie, elle laisse un résumé (RG-10). Son score est le pourcentage de bonnes réponses, arrondi à l'inférieur (ADR-003). |
+| RG-09 | Une Lesson est validée pour un apprenant dès qu'une de ses tentatives atteint 75 %. Une Lesson validée le reste.                                                                                                                                                 |
+| RG-10 | Un apprenant peut tenter une même Lesson autant de fois qu'il le veut. Seule sa première réussite est conservée, sous forme de résumé : la Lesson, la date et le score.                                                                                          |
+| RG-11 | Un chapitre est validé pour un apprenant quand toutes ses Lessons publiées le sont. La validation d'un chapitre débloque le suivant.                                                                                                                             |
+| RG-12 | L'ajout ou la suppression d'une Lesson dans un chapitre déjà validé ne retire pas sa validation ; une nouvelle Lesson apparaît "à faire".                                                                                                                        |
+| RG-13 | Le niveau d'un apprenant est le rang du dernier chapitre qu'il a validé (0 s'il n'en a validé aucun).                                                                                                                                                            |
+| RG-14 | Seul un administrateur crée, modifie, publie ou supprime des Lessons. Les comptes administrateurs sont créés hors de l'application.                                                                                                                              |
+| RG-15 | La modification d'une Lesson ne change pas le score des réussites passées.                                                                                                                                                                                       |
+| RG-16 | Une Lesson naît à l'état de brouillon, invisible pour les apprenants. L'administrateur la publie quand elle est conforme (RG-05 à RG-07) ; elle devient alors jouable.                                                                                           |
+| RG-17 | La suppression d'une Lesson supprime les réussites qui s'y rapportent.                                                                                                                                                                                           |
 
 ---
 
@@ -172,7 +177,7 @@ Format : *En tant que* [rôle], *je veux* [action] *afin de* [bénéfice], suivi
 - **ENF-06** - Les séquences musicales sont décrites en JSON (ADR-009) et le son est produit sur l'appareil à partir d'une petite banque d'échantillons intégrée à l'application (ADR-010) : aucun fichier audio n'est téléchargé, même hors mode sobre.
 
 ### Sécurité et données personnelles (RGPD)
-- **ENF-07** - Les mots de passe sont stockés hachés avec un algorithme adapté (choix en F-03), jamais en clair.
+- **ENF-07** - Les mots de passe sont stockés hachés avec Argon2id (ADR-006), jamais en clair.
 - **ENF-08** - Toutes les communications entre l'application et l'API sont chiffrés (HTTPS).
 - **ENF-09** - Les données personnelles se limitent à l'adresse e-mail, au pseudo, au mot de passe haché et à la progression. Aucune donnée de localisation, aucun traceur publicitaire.
 - **ENF-10** - Après 5 échecs de connexion en moins de 15 minutes, la connexion à ce compte est bloquée pendant 15 minutes.
