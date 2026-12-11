@@ -1,0 +1,78 @@
+# Infrastructure locale du fil rouge (vue C4, ADR-005, ADR-011).
+# Lancement : docker compose up -d --build (après avoir créé .env à partir de .env.example).
+
+name: fil-rouge
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Lus par le script d'initialisation pour créer un utilisateur par service.
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD}
+      LEARNING_DB_PASSWORD: ${LEARNING_DB_PASSWORD}
+    volumes:
+      # Depuis l'image 18, les données vivent sous /var/lib/postgresql/18/docker :
+      # on monte donc le volume sur /var/lib/postgresql, pas sur .../data.
+      - postgres-data:/var/lib/postgresql
+      # Exécuté une seule fois, quand le volume est vide.
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h 127.0.0.1 : pendant l'initialisation, le serveur temporaire n'écoute pas en TCP.
+      # Le contrôle ne passe donc qu'une fois les bases et les utilisateurs créés.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      # Lu par redis-cli : le contrôle de santé s'authentifie sans mot de passe en clair dans la commande.
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  identity:
+    build: ./services/identity
+    environment:
+      PORT: 3000
+      # Variables standard lues par nnode-postgres : pas de mot de passe à encoder dans une URL.
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: identity
+      PGUSER: identity
+      PGPASSWORD: ${IDENTITY_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      # Exposé seulement sur la machine locale. PostgreSQL et Redis ne sont pas exposés :
+      # on les inspecte avec docker compose exec.
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:

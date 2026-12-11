@@ -1,0 +1,2 @@
+# Les scripts shell s'exécutent dans des conteneurs Linux : fins de ligne LF, même sous Windaube
+*.sh text eol=lf

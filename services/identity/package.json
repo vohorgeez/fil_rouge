@@ -1,0 +1,25 @@
+{
+    "name": "@fil-rouge/identity",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Service Identity : comptes, connexion, jetons (squelette : /health)",
+    "type": "module",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "build": "tsc",
+        "start": "node dist/server.js"
+    },
+    "dependencies": {
+        "express": "^5.3.0",
+        "pg": "^8.23.1",
+        "redis": "^5.12.5"
+    },
+    "devDependencies": {
+        "@types/express": "^5.0.6",
+        "@types/node": "^24.19.5",
+        "@types/pg": "^8.23.1",
+        "typescript": "^5.9.3"
+    }
+}
