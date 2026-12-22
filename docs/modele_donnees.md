@@ -1,6 +1,6 @@
 # Modèle de données : application d'apprentissage du solfège
 
-v1 du 07/12/2026 - Mathieu Vergez - Références : spécification du MVP v1.1, ADR-002, ADR-005, ADR-006, ADR-009, ADR-011
+v1.1 du 11/12/2026 (clés Redis préfixées par service, ADR-012) - Mathieu Vergez - Références : spécification du MVP v1.1, ADR-002, ADR-005, ADR-006, ADR-009, ADR-011, ADR-012
 
 ---
 
@@ -114,14 +114,15 @@ Une donnée calculable ne se stocke pas au niveau conceptuel. Stocker le niveau 
 
 ## 5. Données hors MCD (Redis)
 
-Données à courte durée de vie, en clé-valeur avec expiration (ADR-011). Les noms de clés sont une proposition.
+Données à courte durée de vie, en clé-valeur avec expiration (ADR-011). Chaque service a son utilisateur Redis, limité par les ACL à son préfixe : `identity:` ou `learning:` (ADR-012).
 
-| Service | Clé | Valeur | Expiration | Référence |
-|---|---|---|---|---|
-| Identity | `refresh:{empreinte du jeton}` | id_compte | 30 jours | ADR-006 |
-| Identity | `echecs:{id_compte}` | Nombre d'échecs de connexion | 15 minutes | ADR-006, ENF-10 |
-| Identity | `verrou:{id_compte}` | Présence de la clé = connexion bloquée | 15 minutes | ADR-006, ENF-10 |
-| Learning | `tentative:{id_tentative}` | Aggregate `Attempt` en JSON : questions copiées (ADR-002) et réponses | À fixer | ADR-012 (à écrire) |
+| Service  | Clé                                     | Valeur                                                                                            | Expiration                                          | Référence       |
+|----------|-----------------------------------------|---------------------------------------------------------------------------------------------------|-----------------------------------------------------|-----------------|
+| Identity | `identity:refresh:{empreinte du jeton}` | id_compte                                                                                         | 30 jours                                            | ADR-006         |
+| Identity | `identity:refresh-compte:{id_compte}`   | Ensemble des empreintes de jetons du compte, pour tout révoquer d'un coup (suppression du compte) | 30 jours                                            | ADR-006, US-04  |
+| Identity | `identity:echecs:{id_compte}`           | Nombre d'échecs de connexion                                                                      | 15 minutes                                          | ADR-006, US-04  |
+| Identity | `identity:verrou:{id_compte}`           | Présence de la clé = connexion bloquée                                                            | 15 minutes                                          | ADR-006, ENF-10 |
+| Learning | `learning:tentative:{id_tentative}`     | Aggregate `Attempt` en JSON : questions copiées (ADR-002) et réponses                             | 30 minutes d'inactivité, relancées à chaque réponse | ADR-012         |
 
 ---
 
