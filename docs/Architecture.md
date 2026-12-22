@@ -35,18 +35,19 @@ Le détail (mur d'event storming, glossaire complet, sous-domaines) se trouve da
 
 **Langage commun : le métier et le code**
 
-| Métier | En code | Définition |
-|---|---|---|
-| Tentative | `Attempt` | Un passage d'un apprenant sur une leçon, de son démarrage à sa fin |
-| Cours, leçon | `Lesson` | ⚠ En Création : un contenu qu'on compose, brouillon puis publié. En Apprentissage : une leçon qu'on démarre, puis qu'on réussit ou échoue |
-| Apprenant | `Learner` | ⚠ En Authentification : un compte avec un rôle. En Apprentissage : une personne qui progresse |
-| Question | `Question` | Un énoncé et ses options |
-| Option | `Option` | Une réponse proposée (au moins 2 par question, RG-07) |
-| Bonne réponse | `correctOption` | L'option attendue : exactement une par question (RG-07) |
-| Réponse | `Answer` | L'option choisie par l'apprenant, correcte ou non |
-| Score | `Score` | Pourcentage de réponses correctes, de 0 à 100 |
-| Seuil de réussite | `PASSING_THRESHOLD` | 75 %, le même pour toutes les leçons |
-| Chapitre débloqué | `isUnlocked()` | Le chapitre 1, ou un chapitre dont le précédent est validé : ses leçons peuvent être démarrées (RG-02, RG-11) |
+| Métier            | En code             | Définition                                                                                                                                 |
+|-------------------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| Tentative         | `Attempt`           | Un passage d'un apprenant sur une leçon, de son démarrage à sa fin                                                                         |
+| Cours, leçon      | `Lesson`            | ⚠ En Création : un contenu qu'on compose, brouillon puis publié. En Apprentissage : une leçon qu'on démarre, puis qu'on réussit ou échoue  |
+| Apprenant         | `Learner`           | ⚠ En Authentification : un compte avec un rôle. En Apprentissage : une personne qui progresse                                              |
+| Question          | `Question`          | Un énoncé et ses options                                                                                                                   |
+| Option            | `Option`            | Une réponse proposée (au moins 2 par question, RG-07)                                                                                      |
+| Bonne réponse     | `correctOption`     | L'option attendue : exactement une par question (RG-07)                                                                                    |
+| Réponse           | `Answer`            | L'option choisie par l'apprenant, correcte ou non                                                                                          |
+| Score             | `Score`             | Pourcentage de réponses correctes, de 0 à 100                                                                                              |
+| Seuil de réussite | `PASSING_THRESHOLD` | 75 %, le même pour toutes les leçons                                                                                                       |
+| Chapitre débloqué | `isUnlocked()`      | Le chapitre 1, ou un chapitre dont le précédent est validé : ses leçons peuvent être démarrées (RG-02, RG-11)                              |
+| Progression       | `Progression`       | Les leçons réussies d'un apprenant                                                                                                         |
 
 **Carte des contextes**
 
@@ -116,6 +117,7 @@ flowchart LR
   APPL["Application<br/>aggregates, value objects,<br/>événements, erreurs<br/>(domain)"]
   PORTS["Ports<br/>interfaces<br/>(app/ports)"]
   SEC["Adapters secondaires<br/>PostgreSQL, Redis, Argon2id,<br/>JWT, HTTP interne<br/>(infrastructure)"]
+  DOM["Domaine<br/>aggregates, value objects, événements, errers<br/>(domain)"]
 
   HTTP --> APPL
   APPL --> DOM
@@ -145,7 +147,7 @@ Un cas d'usage par intention de l'utilisateur. Les lectures sans règle métier 
 | US-04        | `EraseLearnerData` : point d'entrée interne appelé par Identity (ADR-005) | Learning - Learning | `Progression` | `ProgressionRepository`                                                           |
 | US-05        | `GetPath`             | Learning - Learning         | `Progression` (lecture)            | `PathQueries`, `ProgressionRepository`                                                                   |
 | US-06, US-07 | `OpenChapter` : explication, illustrations et Lessons du chapitre, avec leur état | Learning - Learning | `Progression` (lecture) | `PathQueries`, `ProgressionRepository`                          |
-| US-08, US-09 | `StartAttempt`        | Learning - Learning         | `Attempt`, `Progression` (lecture) | `LessonCatalog`, `ProgressionRepository`, `ÀttemptRepository`, `EventBus`                                |
+| US-08, US-09 | `StartAttempt`        | Learning - Learning         | `Attempt`, `Progression` (lecture) | `LessonCatalog`, `ProgressionRepository`, `AttemptRepository`, `EventBus`                                |
 | US-08, US-09 | `AnswerQuestion`      | Learning - Learning         | `Attempt`                          | `AttemptRepository`, `EventBus`                                                                          |
 | US-10        | `AbandonAttempt`      | Learning - Learning         | `Attempt`                          | `AttemptRepository`                                                                                      |
 | US-11, US-12 | `WhenLessonSucceeded` (handler de `LessonSucceeded`) | Learning - Learning | `Progression` | `ProgressionRepository`, `LessonCatalog`, `Clock`, `EventBus`                                          |
@@ -158,7 +160,7 @@ Un cas d'usage par intention de l'utilisateur. Les lectures sans règle métier 
 | US-18        | `SetSoberMode`        | Identity                    | `Account`                          | `AccountRepository`                                                                                      |
 | US-19        | - (réglage du téléphone, géré par l'application seule) | - | - | -                                                                                                                                  |
 
-**Prévisualisation (US-16).** L'administrateur reçoit la Lesson complète, bonnes réponses comprises, et la joue sur son téléphone : aucune tentative n'est créée, donc rien n'est enregistré. La règle "les bonnes réponses ne quittent jamais le server" (§1) protège les apprenants ; la route de prévisualisation est réservée au rôle administrateur.
+**Prévisualisation (US-16).** L'administrateur reçoit la Lesson complète, bonnes réponses comprises, et la joue sur son téléphone : aucune tentative n'est créée, donc rien n'est enregistré. La règle "les bonnes réponses ne quittent jamais le serveur" (§1) protège les apprenants ; la route de prévisualisation est réservée au rôle administrateur.
 
 ### Ports et adapters
 
@@ -166,15 +168,16 @@ Un repository par **aggregate**, pas un par table : on ne peut pas ajouter une r
 
 **Service Learning, module Learning**
 
-| Port                    | Méthodes                                                   | Introuvable                                    | Adapter de test             | Adapter de production                         |
-|-------------------------|------------------------------------------------------------|------------------------------------------------|-----------------------------|-----------------------------------------------|
-| `AttemptRepository`     | `findById(id)`, `save(attempt)`, `delete(id)`              | `findById` renvoie `null` (absente ou expirée) | `InMemoryAttemptRepository` | Redis (ADR-012) ; `save` relance l'expiration |
-| `ProgressionRepository` | `load(learnerId)`, `save(progression)`, `deleteByLearner(learnerId)` | `load` renvoie une progression vide : un apprenant sans activité n'est pas une erreur | `InMemoryProgressionRepository` | PostgreSQL : APPRENANT, REUSSITE, VALIDATION_CHAPITRE |
-| `LessonCatalog`         | `findPublished(lessonId)`, `publishedLessonIds(chapterId)` | `findPublished` renvoie `null` pour une Lesson absente ou en brouillon (RG-16) | `InMemoryLessonCatalog` | PostgreSQL : LESSON, CHAPITRE |
-| `PathQueries`           | `listChapters()`, `getChapter(chapterId)`, `countPublishedLessons()` | `getChapter` renvoie `null`          | `InMemoryPathQueries`       | PostgreSQL : CHAPITRE, ILLUSTRATION, LESSON   |
-| `Clock`                 | `now()`                                                    | -                                              | `InMemoryEventBus`          | `InMemoryEventBus` : les deux aggregates vivent dans le même service |
+| Port                    | Méthodes                                                             | Introuvable                                                                           | Adapter de test                 | Adapter de production                                                |
+|-------------------------|----------------------------------------------------------------------|---------------------------------------------------------------------------------------|---------------------------------|----------------------------------------------------------------------|
+| `AttemptRepository`     | `findById(id)`, `save(attempt)`, `delete(id)`                        | `findById` renvoie `null` (absente ou expirée)                                        | `InMemoryAttemptRepository`     | Redis (ADR-012) ; `save` relance l'expiration                        |
+| `ProgressionRepository` | `load(learnerId)`, `save(progression)`, `deleteByLearner(learnerId)` | `load` renvoie une progression vide : un apprenant sans activité n'est pas une erreur | `InMemoryProgressionRepository` | PostgreSQL : APPRENANT, REUSSITE, VALIDATION_CHAPITRE                |
+| `LessonCatalog`         | `findPublished(lessonId)`, `publishedLessonIds(chapterId)`           | `findPublished` renvoie `null` pour une Lesson absente ou en brouillon (RG-16)        | `InMemoryLessonCatalog`         | PostgreSQL : LESSON, CHAPITRE                                        |
+| `PathQueries`           | `listChapters()`, `getChapter(chapterId)`, `countPublishedLessons()` | `getChapter` renvoie `null`                                                           | `InMemoryPathQueries`           | PostgreSQL : CHAPITRE, ILLUSTRATION, LESSON                          |
+| `Clock`                 | `now()`                                                              | -                                                                                     | `FixedClock`                    | `SystemClock`                                                        |
+| `EventBus` (partagé)    | `publish(events)`                                                    | -                                                                                     | `InMemoryEventBus`              | `InMemoryEventBus` : les deux aggregates vivent dans le même service |
 
-`LessonCatalog` et `PathQueries()` lisent les données de Course authoring sans passer par l'aggregate `Lesson` : Learning n'a besoin que des Lessons publiées, en lecture.
+`LessonCatalog` et `PathQueries` lisent les données de Course authoring sans passer par l'aggregate `Lesson` : Learning n'a besoin que des Lessons publiées, en lecture.
 
 **Service Learning, module Course authoring**
 
@@ -189,7 +192,7 @@ Un repository par **aggregate**, pas un par table : on ne peut pas ajouter une r
 |-----------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|-------------------------------|----------------------------------------------|
 | `AccountRepository`   | `findById(id)`, `findByEmail(email)`, `save(account)`, `delete(id)`          | Les recherches renvoient `null` ; `findByEmail` ignore la casse (RG-01)                          | `InMemoryAccountRepository`   | PostgreSQL : COMPTE                          |
 | `PasswordHasher`      | `hash(password)`, `verify(hash, password)`                                   | -                                                                                                | `FakePasswordHasher`          | Argon2id (ADR-006)                           |
-| `TokenIssuer`         | `issueAccessToken(account)`                                                  | -                                                                                                | `FakeTokenIssuer`             | JWT signé en EdSA, 15 minutes (ADR-006)      |
+| `TokenIssuer`         | `issueAccessToken(account)`                                                  | -                                                                                                | `FakeTokenIssuer`             | JWT signé en EdDSA, 15 minutes (ADR-006)      |
 | `RefreshTokenStore`   | `issue(accountId)`, `rotate(token)`, `revoke(token)`, `revokeAll(accountId)` | `rotate` renvoie `null` pour un jeton inconnu ou expiré                                          | `InMemoryRefreshTokenStore`   | Redis, empreinte SHA-256, 30 jours (ADR-006) |
 | `LoginAttemptLimiter` | `isLocked(accountId)`, `recordFailure(accountId)`, `reset(accountId)`        | -                                                                                                | `InMemoryLoginAttemptLimiter` | Redis, expiration de 15 minutes (ENF-10)     |
 | `LearningDataEraser`  | `eraseLearner(accountId)`                                                    | Lève une erreur si Learning ne répond pas : la suppression du compte est alors refusée (ADR-005) | `FakeLearningDataEraser`      | Appel REST interne vers Learning             |
@@ -313,9 +316,9 @@ L'aggregate **note** ses événements ; le cas d'usage les retire avec `pullEven
 
 ### Le second aggregate : `Progression`
 
-Il porte l'histoire de l'apprenant sur plusieurs tentatives : la première réussité de chaque leçon (date et score, RG-10) et les chapitres validés (RG-11).
+Il porte l'histoire de l'apprenant sur plusieurs tentatives : la première réussite de chaque leçon (date et score, RG-10) et les chapitres validés (RG-11).
 
-- `recordSuccess(lessonId, score, date, leçonsPubliéesDuChapitre)` ignore une léçon déjà réussie : pas de régression, et recevoir deux fois le même événement ne change rien. Quand toutes les leçons publiées du chapitre sont réussies, il valide le chapitre et note `ChapterValidated`.
+- `recordSuccess(lessonId, score, date, leçonsPubliéesDuChapitre)` ignore une leçon déjà réussie : pas de régression, et recevoir deux fois le même événement ne change rien. Quand toutes les leçons publiées du chapitre sont réussies, il valide le chapitre et note `ChapterValidated`.
 - `isUnlocked(rang)` : vrai pour le chapitre 1, ou si le chapitre précédent est validé (RG-02, RG-11).
 - `level` : le rang du dernier chapitre validé, calculé (RG-13).
 - Une validation de chapitre n'est jamais retirée, même si une leçon est ajoutée ou supprimée ensuite (RG-12).

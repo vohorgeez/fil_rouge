@@ -120,7 +120,7 @@ Données à courte durée de vie, en clé-valeur avec expiration (ADR-011). Chaq
 |----------|-----------------------------------------|---------------------------------------------------------------------------------------------------|-----------------------------------------------------|-----------------|
 | Identity | `identity:refresh:{empreinte du jeton}` | id_compte                                                                                         | 30 jours                                            | ADR-006         |
 | Identity | `identity:refresh-compte:{id_compte}`   | Ensemble des empreintes de jetons du compte, pour tout révoquer d'un coup (suppression du compte) | 30 jours                                            | ADR-006, US-04  |
-| Identity | `identity:echecs:{id_compte}`           | Nombre d'échecs de connexion                                                                      | 15 minutes                                          | ADR-006, US-04  |
+| Identity | `identity:echecs:{id_compte}`           | Nombre d'échecs de connexion                                                                      | 15 minutes                                          | ADR-006, ENF-10 |
 | Identity | `identity:verrou:{id_compte}`           | Présence de la clé = connexion bloquée                                                            | 15 minutes                                          | ADR-006, ENF-10 |
 | Learning | `learning:tentative:{id_tentative}`     | Aggregate `Attempt` en JSON : questions copiées (ADR-002) et réponses                             | 30 minutes d'inactivité, relancées à chaque réponse | ADR-012         |
 
