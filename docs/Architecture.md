@@ -114,10 +114,10 @@ Les deux services suivent la même structure en couches. Les dépendances vont t
 ```mermaid
 flowchart LR
   HTTP["Adapters primaires<br/>routes Express, schémas Zod<br/>(infrastructure/http)"]
-  APPL["Application<br/>aggregates, value objects,<br/>événements, erreurs<br/>(domain)"]
+  APPL["Application<br/>cas d'usage, handlers<br/>(app)"]
   PORTS["Ports<br/>interfaces<br/>(app/ports)"]
   SEC["Adapters secondaires<br/>PostgreSQL, Redis, Argon2id,<br/>JWT, HTTP interne<br/>(infrastructure)"]
-  DOM["Domaine<br/>aggregates, value objects, événements, errers<br/>(domain)"]
+  DOM["Domaine<br/>aggregates, value objects, événements, erreurs<br/>(domain)"]
 
   HTTP --> APPL
   APPL --> DOM
