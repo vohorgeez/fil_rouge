@@ -2,7 +2,7 @@
 
 Fil rouge App Full-Stack, B3 Développement Ynov. Mathieu Vergez. v1 du 28/12/2026
 
-Ce document découpe la spécification v1.1 (`spécification_mvp.md`) et l'architecture (`Architecture.md`) en éléments de travail estimés, puis les range en six jalons datés. Les critères d'acceptation de chaque user story restent ceux de la spécification.
+Ce document découpe la spécification v1.1 (`specification_mvp.md`) et l'architecture (`Architecture.md`) en éléments de travail estimés, puis les range en six jalons datés. Les critères d'acceptation de chaque user story restent ceux de la spécification.
 
 ## 1. Hypothèses
 
@@ -71,7 +71,7 @@ Colonnes : *Origine* = user story, exigence, ADR ou compétence du titre visée 
 | B-08 | US-01 S'inscrire : API, hachage Argon2id                                                             | US-01, ENF-07                 | 4        | B-07       |          |
 | B-09 | US-02 Se connecter : jeton d'accès JWT, jeton de rafraîchissement dans Redis, blocage après 5 échecs | US-02, ADR-006, ENF-10        | 6        | B-08       |          |
 | B-10 | US-03 Se déconnecter                                                                                 | US-03                         | 1        | B-09       |          |
-| B-11 | Ecrans d'inscriptions et de connexion, accessibles (contrastes, libellés TalkBack, cibles de 48 dp)  | US-01, US-02, ENF-01 à ENF-04 | 6        | B-05, B-09 |          |
+| B-11 | Ecrans d'inscription et de connexion, accessibles (contrastes, libellés TalkBack, cibles de 48 dp)  | US-01, US-02, ENF-01 à ENF-04 | 6        | B-05, B-09 |          |
 | B-12 | Environnement de tests multi-tiers en Docker Compose : services, bases, données de test              | C4.05                         | 3        | B-07       |          |
 | B-13 | Analyse statique SonarQube Cloud dans la CI                                                          | C1.05                         | 2        | B-03       |          |
 
@@ -104,7 +104,7 @@ Colonnes : *Origine* = user story, exigence, ADR ou compétence du titre visée 
 | B-26 | US-14 Créer une Lesson en brouillon, la publier : API et écran administrateur             | US-14, RG-04 à RG-07, RG-16   | 6        | B-20        |          |
 | B-27 | US-15 Modifier une Lesson                                                                 | US-15, RG-15                  | 3        | B-26        |          |
 | B-28 | US-16 Prévisualiser une Lesson                                                            | US-16                         | 2        | B-26        |          |
-| B-29 | US-04 Supprimer mon compte : appel d'Identity vers Learning, effacement des données       | US-04, ADR-005, ENF-11, C4.04 | 3        | B -09, B-14 |          |
+| B-29 | US-04 Supprimer mon compte : appel d'Identity vers Learning, effacement des données       | US-04, ADR-005, ENF-11, C4.04 | 3        | B-09, B-14 |          |
 | B-30 | US-18 Mode sobre : pas de préchargement des sons, pas d'animation, illustrations allégées | US-18, ENF-05, C3.06          | 3        | B-23        |          |
 | B-31 | US-19 Respecter la taille de texte du système                                             | US-19, ENF-04                 | 1        | B-17        |          |
 | B-32 | US-17 Supprimer une Lesson (*Could*)                                                      | US-17, RG-17                  | 1        | B-26        |          |
@@ -137,6 +137,6 @@ Colonnes : *Origine* = user story, exigence, ADR ou compétence du titre visée 
 
 Le jalon J6 est le plus chargé par semaine : si le jalon J5 déborde, B-32 (*Could*) puis B-27 et B-28 (*Should*) passent après le rendu.
 
-## 5. Backlog
+## 5. Hors backlog
 
 Ces travaux ont leur propre ticket et ne sont pas comptés ci-dessus : maquettes accessibles (F-06), validation du cadrage (F-08), préparations de cours (P-09 à P-22), mise à niveau TypeScript et React (P-12).
