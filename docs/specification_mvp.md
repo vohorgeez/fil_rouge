@@ -1,4 +1,4 @@
-# Spécification du MVP : application d'apprentissage du solfège (nom à trouver)
+# Spécification du MVP : Solfy, application d'apprentissage du solfège
 
 v1.2 du 30/12/2026 (v1.1 du 07/12/2026, v1 du 13/11/2026) - Mathieu Vergez - Référence : note de cadrage v3 du 30/10/2026
 

@@ -1,4 +1,4 @@
-# Fil rouge : application d'apprentissage du solfège
+# Fil rouge : Solfy, application d'apprentissage du solfège
 
 Projet fil rouge du B3 Développement (Ynov). Documentation dans [`docs/`](docs/) : cadrage, spécification du MVP, architecture et ADR, modèle de données.
 

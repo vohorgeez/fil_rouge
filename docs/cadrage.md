@@ -1,4 +1,4 @@
-# Note de cadrage : application d'apprentissage du solfège (nom à trouver)
+# Note de cadrage : Solfy, application d'apprentissage du solfège
 
 Fil rouge App Full-Stack, B3 Développement Ynov. Mathieu Vergez. v3 du 30/10/2026
 
