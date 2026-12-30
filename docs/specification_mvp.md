@@ -1,8 +1,10 @@
 # Spécification du MVP : application d'apprentissage du solfège (nom à trouver)
 
-v1.1 du 07/12/2026 (v1 du 13/11/2026) - Mathieu Vergez - Référence : note de cadrage v3 du 30/10/2026
+v1.2 du 30/12/2026 (v1.1 du 07/12/2026, v1 du 13/11/2026) - Mathieu Vergez - Référence : note de cadrage v3 du 30/10/2026
 
 v1.1 : arbitrages du 06/12/2026 (seuil de 75 %, Lessons en brouillon puis publiées, seule la première réussite conservée), repris dans le modèle de données.
+
+v1.2 : étape de validation des réponses (US-08, US-09), pour qu'un toucher accidentel ne compte pas comme une réponse.
 
 ---
 
@@ -72,8 +74,10 @@ Format : *En tant que* [rôle], *je veux* [action] *afin de* [bénéfice], suivi
 **US-08 - Jouer une Lesson de lecture**
 *En tant qu'*apprenant, *je veux* répondre à des questions sur une notation affichée *afin de* m'entraîner à lire.
 - *Quand* je démarre la Lesson, *alors* les questions s'affichent une par une, chacune avec une notation et au moins 2 réponses possibles (RG-07).
-- *Quand* je réponds, *alors* je sais immédiatement si c'est juste et, si c'est faux, la bonne réponse s'affiche.
-- *Quand* je réponds à la dernière question, *alors* mon score en pourcentage s'affiche, avec la mention "Lesson validée" ou "Lesson non validée" (RG-09).
+- *Quand* je touche une réponse, *alors* elle est sélectionnée, et je peux en choisir une autre tant que je n'ai pas validé.
+- *Etant donné* aucune réponse sélectionnée, *alors* le bouton "Valider" est inactif.
+- *Quand* je valide ma réponse, *alors* je sais immédiatement si c'est juste et, si c'est faux, la bonne réponse s'affiche.
+- *Quand* je valide ma réponse à la dernière question, *alors* mon score en pourcentage s'affiche, avec la mention "Lesson validée" ou "Lesson non validée" (RG-09).
 
 **US-09 - Jouer une Lesson d'ear training**
 *En tant qu'*apprenant, *je veux* identifier un intervalle à l'écoute *afin d'*entraîner mon oreille.
@@ -86,7 +90,7 @@ Format : *En tant que* [rôle], *je veux* [action] *afin de* [bénéfice], suivi
 - *Quand* je quitte une Lesson avant la fin, *alors* une confirmation m'avertit que la tentative en cours sera perdue.
 - *Quand* je confirme, *alors* je reviens au chapitre et aucune tentative n'est enregistrée (RG-08).
 
-## Brique 4 - Progression
+### Brique 4 - Progression
 
 **US-11 - Valider une Lesson**
 *En tant qu'*apprenant, *je veux* qu'une Lesson réussie soit validée *afin de* progresser dans le parcours.
