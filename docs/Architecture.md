@@ -20,6 +20,61 @@ Un site web pourra s'ajouter plus tard comme nouvel adaptateur primaire de la m�
 | Rendre les états interdits impossibles | Aggregates et value objects qui valident tout à la construction |
 | Les bonnes réponses ne quittent jamais le serveur | La correction se fait dans l'aggregate, côté serveur |
 
+### Vues C4
+
+Le modèle C4 décrit le logiciel à quatre niveaux de zoom : contexte, conteneurs, composants, code. Les deux premiers niveaux suivent ; le diagramme de composants du §3 est le niveau 3 du service Learning.
+
+**Niveau 1 · Contexte**
+
+```mermaid
+flowchart TB
+  LEARNER["Apprenant<br/>[Personne]<br/>Elève, autodidacte ou curieux :<br/>suit les leçons et progresse"]
+  ADMIN["Administrateur<br/>[Personne]<br/>Compose et publie les leçons"]
+  SOLFY["Solfy<br/>[Système logiciel]<br/>Apprentissage du solfège et<br/>de l'oreille musicale par leçons courtes"]
+  LEARNER -- "Suit des leçons,<br/>consulte sa progression" --> SOLFY
+  ADMIN -- "Crée, prévisualise<br/>et publie des leçons" --> SOLFY
+  classDef person fill:#FFE3D1,stroke:#733D25,color:#211B2C
+  classDef system fill:#FFA267,stroke:#211B2C,color:#211B2C
+  class LEARNER,ADMIN person
+  class SOLFY system
+```
+
+Aucun système externe dans le MVP : l'authentification est construite en interne (ADR-006) et le son est produit sur l'appareil à partir d'échantillons embarqués (ADR-010).
+
+**Niveau 2 · Conteneurs**
+
+```mermaid
+flowchart TB
+  LEARNER["Apprenant<br/>[Personne]"]
+  ADMIN["Administrateur<br/>[Personne]"]
+  subgraph SOLFY["Solfy [Système logiciel]"]
+    APP["Application mobile<br/>[Android, React Native, Expo, TypeScript]<br/>Ecrans de l'apprenant et de l'administrateur :<br/>joue les séquences avec la banque d'échantillons embarquée"]
+    ID["Service Identity<br/>[Node.js, TypeScript, Express 5]<br/>Comptes, connexion, jetons,<br/>verrouillage, préférences"]
+    LR["Service Learning<br/>[Node.js, TypeScript, Express 5]<br/>Parcours, leçons, tentatives, progression ;<br/>module Course authoring"]
+    IDDB[("Base Identity<br/>[PostgreSQL]<br/>Comptes")]
+    LRDB[("Base Learning<br/>[PostgreSQL]<br/>Chapitres, leçons, réussites,<br/>validations de chapitre")]
+    REDIS[("Cache<br/>[Redis]<br/>identity:* jetons de rafraîchissement, échecs de connexion<br/>learning:* tentatives en cours")]
+  end
+  LEARNER -- "Utilise" --> APP
+  ADMIN -- "Utilise --> APP
+  APP -- "S'inscrit, se connecte, renouvelle ses jetons,<br/>supprime son compte<br/>[HTTPS, REST/JSON]" --> ID
+  APP -- "Lit le parcours, joue et crée des leçons<br/>[HTTPS, REST/JSON, jeton JWT]" --> LR
+  ID -- "Demande l'effacement des données<br/>d'un compte supprimé<br/>[HTTP interne]" --> LR
+  ID -- "Lit et écrit<br/>[SQL] --> IDDB
+  LR -- "Lit et écrit<br/>[SQL] --> LRDB
+  ID -- "Clés identity:*<br/>[RESP]" --> REDIS
+  LR -- "Clés learning:*<br/>[RESP]" --> REDIS
+  classDef person fill:#FFE3D1,stroke:#733D25,color:#211B2C
+  classDef container fill:#FFA267,stroke:#211B2C,color:#211B2C
+  classDef store fill:#F5F0F8,stroke:#4A4054,color:#211B2C
+  class LEARNER,ADMIN person
+  class APP,ID,LR container
+  class IDDB,LRDB,REDIS store
+  style SOLFY fill:#FFFFFF,stroke:#4A4054,stroke-dasharray:6 4
+```
+
+Learning vérifie lui-même les jetons d'accès avec la clé publique d'Identity, sans l'appeler à chaque requête (ADR-005). Chaque service a son utilisateur Redis, limité à ses propres clés (ADR-012), et aucun service ne lit la base de l'autre.
+
 ## 2. Modélisation stratégique
 
 Le détail (mur d'event storming, glossaire complet, sous-domaines) se trouve dans [`strategique.md`](strategique.md). Résumé :
@@ -67,6 +122,8 @@ flowchart LR
 ## 3. Architecture hexagonale
 
 ### Diagramme de composants
+
+Niveau 3 du modèle C4 : les composants du service Learning.
 
 ```mermaid
 flowchart TB
@@ -354,13 +411,13 @@ sequenceDiagram
 
 **Erreurs métier et codes HTTP** (traduction faite par le contrôleur, jamais par le domaine)
 
-| Erreur                                                    | HTTP                     | Raison                                                                              |
-|-----------------------------------------------------------|--------------------------|-------------------------------------------------------------------------------------|
-| `QuestionAlreadyAnswered`, `AttemptAlreadyCompleted`      | 409 Conflict             | Conflit avec l'état actuel de la tentative                                          |
-| `QuestionNotInLesson`, `OptionNotInQuestion`, `InvalidID` | 422 Unprocessable Entity | Requête bien formée mais incohérente                                                |
-| `ChapterLocked`                                           | 403 Forbidden            | L'apprenant n'a pas encore débloqué le chapitre de cette leçon                      |
-| `AttemptNotFound`                                         | 404 Not Found            | Tentative absente ou expirée (ADR-012) : l'application affiche "Ta Lesson a expiré" |
-| `LessonNotPublished`                                      | 404 Not Found            | Une leçon non publiée n'existe pas pour l'apprenant                                 |
+| Erreur                                                    | HTTP                     | Raison                                                                                |
+|-----------------------------------------------------------|--------------------------|---------------------------------------------------------------------------------------|
+| `QuestionAlreadyAnswered`, `AttemptAlreadyCompleted`      | 409 Conflict             | Conflit avec l'état actuel de la tentative                                            |
+| `QuestionNotInLesson`, `OptionNotInQuestion`, `InvalidID` | 422 Unprocessable Entity | Requête bien formée mais incohérente                                                  |
+| `ChapterLocked`                                           | 403 Forbidden            | L'apprenant n'a pas encore débloqué le chapitre de cette leçon                        |
+| `AttemptNotFound`                                         | 404 Not Found            | Tentative absente ou expirée (ADR-012) : l'application affiche "Votre leçon a expiré" |
+| `LessonNotPublished`                                      | 404 Not Found            | Une leçon non publiée n'existe pas pour l'apprenant                                   |
 
 ## 6. Décisions
 
@@ -679,7 +736,7 @@ La spécification v1.1 (arbitrages du 06/12) ne conserve que la première réuss
 - Expiration de 30 minutes, relancée à chaque enregistrement, donc à chaque réponse : c'est une durée d'inactivité, pas une durée totale.
 - A la fin de la tentative, `AnswerQuestion` supprime la clé. Si la tentative est réussie, `WhenLessonSucceeded` enregistre le résumé dans PostgreSQL (RG-10).
 - A l'abandon (US-10), l'application appelle `DELETE /api/v1/attempts/{id}` : la clé est supprimée tout de suite.
-- Une tentative absente ou expirée donne `AttemptNotFound`, traduit en 404. L'application affiche "Ta Lesson a expiré" et revient à la liste des Lessons du chapitre.
+- Une tentative absente ou expirée donne `AttemptNotFound`, traduit en 404. L'application affiche "Votre leçon a expiré" et revient à la liste des leçons du chapitre.
 - Chaque service a son utilisateur Redis, limité par les ACL à ses propres clés : `identity:*` pour Identity, `learning:*` pour Learning.
 
 **Critères (ISO/IEC 25010)**
